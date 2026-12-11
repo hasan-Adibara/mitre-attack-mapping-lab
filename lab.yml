@@ -1,0 +1,28 @@
+# Lab for mitre-attack-mapping-lab: a detection lab with a probe calendar --
+# run the technique, capture the observable, diff expected versus received.
+#
+# One-shot (from this directory):
+#   docker compose up -d          # elastic + sysmon-forwarder-standin + atomic
+#   # run an atomic test for T1003.001 (lab only, isolated container):
+#   docker compose exec atomic sh -c "invoke-atomicredteam T1003.001"
+#   python3 ../v5-poc/mitre-attack-mapping-lab-poc.py chains.json probe-results.json
+#   docker compose down -v
+#
+# The compose file (skeleton):
+#
+# services:
+#   elastic:
+#     image: docker.elastic.co/elasticsearch/elasticsearch:8.15.0
+#     environment: [discovery.type=single-node, xpack.security.enabled=false]
+#   kibana:
+#     image: docker.elastic.co/kibana/kibana:8.15.0
+#     ports: ["5601:5601"]
+#   atomic:
+#     image: ghcr.io/redcanaryco/atomicredteam:latest   # execute in this container ONLY
+#
+# Chain records live in chains.json -- technique, mechanism, source,
+# observable, detection, owner; probe-results.json is what the SIEM actually
+# received for each probe. Re-run the POC monthly: any chain that stops
+# holding is a silent failure (forwarder stopped, extraction drifted,
+# channel rolled) and the POC names the link. Never run atomic tests on
+# production endpoints -- lab container only.
